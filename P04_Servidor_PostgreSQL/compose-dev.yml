@@ -13,11 +13,9 @@ services:
 
   pgadmin:
     image: elestio/pgadmin:9
-#        environment:
-#          PGADMIN_DEFAULT_EMAIL: ${ADMIN_EMAIL}
-#          PGADMIN_DEFAULT_PASSWORD: ${ADMIN_PASSWORD}
-#          PGADMIN_LISTEN_PORT: 8080
+    environment:
+        PGADMIN_DEFAULT_EMAIL: user@user.es
+        PGADMIN_DEFAULT_PASSWORD: 1234
+        PGADMIN_LISTEN_PORT: 8080
     ports:
       - "8080:8080"
-#        volumes:
-#        - ./servers.json:/pgadmin4/servers.json
