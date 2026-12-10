@@ -1,0 +1,21 @@
+# Variables de entorno reales
+#config/.env.*
+
+# Plantillas de configuración
+#!config/*.example
+
+# Dart
+api/.dart_tool/
+api/.packages
+api/build/
+api/pubspec.lock
+#.dart_tool/
+#.packages
+#build/
+#coverage/
+
+# Temporales y sistema operativo
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

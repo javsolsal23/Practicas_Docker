@@ -1,0 +1,116 @@
+name: backend-dev
+
+services:
+
+# ===================================
+# API REST DART
+# ===================================
+  api:
+    # Nombre de la imagen a crear
+    image: backend-docker-api:dev
+    # Construcción de la imagen
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    # Directorio de trabajo
+    working_dir: /app
+    # Usuario del ordenador anfitrión
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    # Dependencias de otros servicios
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Variables de entorno
+    environment:
+      PORT: "8080"
+      PUB_CACHE: /opt/dart-pub-cache
+      HOME: /tmp
+      DASH__SUPPRESS_ANALYTICS: "true"
+    # Archivo de variables de entorno
+    env_file:
+      - ./config/.env.api.dev
+    # Inicialización y hot reload
+    command:
+      - dart
+      - bin/dev.dart
+    # Publicación del puerto
+    ports:
+      - "127.0.0.1:8080:8080"
+    # Montajes
+    volumes:
+      # Código fuente conectado al host para hot reload
+      - type: bind
+        source: ./api
+        target: /app
+        bind:
+          create_host_path: false
+      # Dependencias Dart
+      - type: volume
+        source: dart_tool
+        target: /app/.dart_tool
+      # Caché de paquetes
+      - type: volume
+        source: pub_cache
+        target: /opt/dart-pub-cache
+
+# ===================================
+# POSTGRESQL
+# ===================================
+  postgres:
+
+    image: backend-docker-postgres:dev
+
+    build:
+      context: ./postgres
+      dockerfile: Dockerfile
+
+    env_file:
+      - ./config/.env.postgres.dev
+
+    # Solo para pruebas locales, no exponer el puerto en producción
+    #ports:
+    #  - "5432:5432"
+
+    volumes:
+      - type: volume
+        source: postgres_data
+        target: /var/lib/postgresql
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+# ===================================
+# PGADMIN 4
+# ===================================
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    env_file:
+      - ./config/.env.pgadmin.dev
+    # Acceso exclusivo desde el ordenador local.
+    ports:
+      - "127.0.0.1:5050:80"
+    # Persistencia de la configuración de pgAdmin.
+    volumes:
+      - type: volume
+        source: pgadmin_data
+        target: /var/lib/pgadmin
+    # Esperar a que PostgreSQL esté preparado.
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
+# Volúmenes persistentes
+volumes:
+  dart_tool: # Dependencias de Dart
+  pub_cache: # Caché de paquetes
+  postgres_data: # Datos de PostgreSQL
+  pgadmin_data: # Datos de pgAdmin
+

@@ -1,0 +1,12 @@
+# Dart
+.dart_tool/
+.packages
+build/
+coverage/
+
+# Logs
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
